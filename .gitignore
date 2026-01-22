@@ -1,0 +1,218 @@
+# =============================================================================
+# Python
+# =============================================================================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+data/
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# =============================================================================
+# Poetry
+# =============================================================================
+
+# Poetry virtual environment (if created in project)
+.venv/
+venv/
+ENV/
+env/
+
+# Poetry cache
+.poetry/
+
+# =============================================================================
+# IDE / Editors
+# =============================================================================
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# PyCharm / JetBrains
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Cursor
+.cursor/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# Spyder
+.spyderproject
+.spyproject
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# =============================================================================
+# OS Generated Files
+# =============================================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# =============================================================================
+# Streamlit
+# =============================================================================
+
+.streamlit/secrets.toml
+.streamlit/
+
+# =============================================================================
+# Arize Phoenix
+# =============================================================================
+
+# Phoenix local data
+phoenix_data/
+.phoenix/
+*.phoenix
+
+# =============================================================================
+# Project Specific
+# =============================================================================
+
+# Vector store persistence files (uncomment if you don't want to track these)
+# data/vector_store_*.npy
+# data/vector_store_*.json
+
+# Uploaded files (if any temp uploads)
+uploads/
+temp/
+tmp/
+
+# Model cache (sentence-transformers downloads)
+.cache/
+models/
+
+# Logs
+*.log
+logs/
+
+# =============================================================================
+# Environment Variables
+# =============================================================================
+
+.env
+.env.local
+.env.*.local
+.envrc
+*.env
+
+# =============================================================================
+# Secrets & Credentials
+# =============================================================================
+
+*.pem
+*.key
+credentials.json
+secrets.json
+config.local.json
+
+# =============================================================================
+# Misc
+# =============================================================================
+
+# Backup files
+*.bak
+*.backup
+
+# Temporary files
+*.tmp
+*.temp
+
+# Archives (usually not needed in repo)
+*.zip
+*.tar.gz
+*.rar
+*.7z
