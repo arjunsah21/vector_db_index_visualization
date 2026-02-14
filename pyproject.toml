@@ -21,7 +21,8 @@ dependencies = [
     "unstructured[pdf,docx,md] (>=0.16.0)",
     "python-docx (>=1.0.0)",
     "pymupdf (>=1.24.0)",
-    "markdown (>=3.5.0)"
+    "markdown (>=3.5.0)",
+    "streamlit-plotly-events (>=0.0.6)"
 ]
 
 

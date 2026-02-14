@@ -1,0 +1,61 @@
+"""Compatibility exports for index structure extraction and visualization."""
+
+from __future__ import annotations
+
+from src.index_structures import (
+    ChunkDetails,
+    HNSWLayerInfo,
+    HNSWStructure,
+    IVFStructure,
+    PQStructure,
+    compute_cluster_stats,
+    compute_graph_stats,
+    compute_hnsw_conceptual_layers,
+    extract_hnsw_structure,
+    extract_ivf_structure,
+    extract_ivfpq_structure,
+    extract_pq_structure,
+    format_chunk_details_markdown,
+    get_chunk_details,
+    get_chunk_neighbors,
+    get_chunks_in_cluster,
+    get_index_type,
+)
+from src.index_visuals import (
+    build_hnsw_graph_figure,
+    build_hnsw_graph_stats_text,
+    build_hnsw_layer_figure,
+    build_hnsw_layer_stats_text,
+    build_ivf_cluster_figure,
+    build_ivf_cluster_stats_text,
+    build_pq_codebook_figure,
+    build_pq_stats_text,
+)
+
+__all__ = [
+    "ChunkDetails",
+    "HNSWLayerInfo",
+    "HNSWStructure",
+    "IVFStructure",
+    "PQStructure",
+    "build_hnsw_graph_figure",
+    "build_hnsw_graph_stats_text",
+    "build_hnsw_layer_figure",
+    "build_hnsw_layer_stats_text",
+    "build_ivf_cluster_figure",
+    "build_ivf_cluster_stats_text",
+    "build_pq_codebook_figure",
+    "build_pq_stats_text",
+    "compute_cluster_stats",
+    "compute_graph_stats",
+    "compute_hnsw_conceptual_layers",
+    "extract_hnsw_structure",
+    "extract_ivf_structure",
+    "extract_ivfpq_structure",
+    "extract_pq_structure",
+    "format_chunk_details_markdown",
+    "get_chunk_details",
+    "get_chunk_neighbors",
+    "get_chunks_in_cluster",
+    "get_index_type",
+]

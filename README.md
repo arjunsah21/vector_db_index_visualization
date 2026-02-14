@@ -1,18 +1,39 @@
-Vector Index Visualization
+# Vector Index Visualization
 
-Overview
-This Streamlit app loads documents (PDF, DOCX, TXT, Markdown), chunks them
-intelligently, generates embeddings, builds FAISS or HNSW indexes, and lets
-you search and inspect nearest neighbors. It also logs embeddings to Arize
-Phoenix for 3D exploration, with a local Plotly fallback.
+## Overview
 
-Supported document formats
+An interactive Streamlit application for **learning and exploring vector indexing algorithms**. 
+
+### Key Features
+
+- **Document Ingestion**: Load PDF, DOCX, TXT, Markdown files with intelligent chunking
+- **Embedding Generation**: Convert text chunks to 384-dim vectors using sentence-transformers
+- **Multiple Index Types**: Build and compare Flat, IVF, PQ, IVFPQ (FAISS) and HNSW indexes
+- **Semantic Search**: Find similar chunks using nearest-neighbor search
+- **3D Embedding Visualization**: 
+  - Arize Phoenix for interactive exploration with retrieval links
+  - Plotly fallback for offline use
+  - Multi-query tracking with color-coded connections
+- **Index Structure Visualization**:
+  - **IVF**: See how vectors cluster with centroid markers
+  - **HNSW**: Visualize the navigable graph connections
+  - **PQ**: Explore codebook usage heatmaps
+- **Chunk Explorer**: Inspect any chunk with its cluster assignment, neighbors, and full text
+- **Persistence**: Save and reload your vector store across sessions
+
+Perfect for understanding how vector databases work under the hood.
+
+---
+
+## Supported Document Formats
+
 - **PDF**: Text extraction with PyMuPDF, falls back to unstructured for
   scanned PDFs with images, diagrams, and formulas (OCR support)
 - **DOCX**: Full text and table extraction via python-docx
 - **TXT/Markdown**: Plain text with structure-aware chunking
 
-Chunking
+## Chunking
+
 Uses LangChain's RecursiveCharacterTextSplitter for intelligent chunking:
 - Respects document structure (paragraphs, sentences)
 - Custom separators for Markdown (headers) and code
@@ -1204,15 +1225,293 @@ Navigate to `http://localhost:8501`
 
 ---
 
+## System Architecture
+
+The following diagram shows the complete architecture of the Vector Index Visualization application:
+
+```mermaid
+flowchart TB
+    subgraph input [Document Input]
+        upload[File Upload]
+        dummy[Sample Data]
+    end
+
+    subgraph processing [Document Processing]
+        loader[doc_loader.py]
+        chunker[chunker.py]
+        embedder[embedder.py]
+    end
+
+    subgraph storage [Storage]
+        chunks[(Chunks List)]
+        embeddings[(Embeddings Array)]
+        vectorStore[(Vector Store Files)]
+    end
+
+    subgraph indexing [Index Building]
+        direction TB
+        indexBuilder[indexes.py]
+        flat[Flat Index]
+        ivf[IVF Index]
+        pq[PQ Index]
+        ivfpq[IVFPQ Index]
+        hnsw[HNSW Index]
+    end
+
+    subgraph structureExtraction [Structure Extraction]
+        indexViz[index_viz.py]
+        ivfStruct[IVF Structure]
+        hnswStruct[HNSW Structure]
+        pqStruct[PQ Structure]
+    end
+
+    subgraph visualization [Visualization Layer]
+        direction TB
+        phoenixViz[phoenix_viz.py]
+        phoenix[Phoenix 3D]
+        plotly[Plotly 3D]
+        heatmap[Plotly Heatmap]
+    end
+
+    subgraph ui [Streamlit UI]
+        sidebar[Sidebar Controls]
+        mainArea[Main Display Area]
+        chunkExplorer[Chunk Explorer]
+    end
+
+    subgraph search [Search Flow]
+        queryInput[Query Input]
+        searchEngine[Search Engine]
+        results[Search Results]
+    end
+
+    %% Document flow
+    upload --> loader
+    dummy --> loader
+    loader --> chunker
+    chunker --> chunks
+    chunks --> embedder
+    embedder --> embeddings
+    embeddings --> vectorStore
+    chunks --> vectorStore
+
+    %% Index building
+    embeddings --> indexBuilder
+    indexBuilder --> flat
+    indexBuilder --> ivf
+    indexBuilder --> pq
+    indexBuilder --> ivfpq
+    indexBuilder --> hnsw
+
+    %% Structure extraction
+    ivf --> indexViz
+    pq --> indexViz
+    ivfpq --> indexViz
+    hnsw --> indexViz
+    indexViz --> ivfStruct
+    indexViz --> hnswStruct
+    indexViz --> pqStruct
+
+    %% Visualization
+    embeddings --> phoenixViz
+    ivfStruct --> plotly
+    hnswStruct --> plotly
+    pqStruct --> heatmap
+    phoenixViz --> phoenix
+    phoenixViz --> plotly
+
+    %% Search
+    queryInput --> embedder
+    embedder --> searchEngine
+    searchEngine --> results
+
+    %% UI connections
+    sidebar --> indexBuilder
+    sidebar --> phoenixViz
+    mainArea --> results
+    mainArea --> plotly
+    mainArea --> heatmap
+    chunkExplorer --> chunks
+```
+
+### Component Overview
+
+| Component | File | Purpose |
+|-----------|------|---------|
+| **Document Loader** | `src/doc_loader.py` | Load PDF, DOCX, TXT, Markdown files |
+| **Chunker** | `src/chunker.py` | Split documents into chunks with overlap |
+| **Embedder** | `src/embedder.py` | Generate 384-dim vectors using sentence-transformers |
+| **Index Builder** | `src/indexes.py` | Build FAISS (Flat/IVF/PQ/IVFPQ) or HNSW indexes |
+| **Index Visualizer** | `src/index_structures.py`, `src/index_visuals.py`, `src/index_viz.py` | Extract and visualize index structure |
+| **Phoenix Visualizer** | `src/phoenix_viz.py` | 3D embedding visualization with retrieval links |
+| **Streamlit App** | `app.py` | Main UI with controls, search, and visualizations |
+
+### Data Flow
+
+1. **Input**: Documents uploaded
+2. **Processing**: Documents → Chunks → Embeddings (384-dim vectors)
+3. **Storage**: Chunks and embeddings persisted to disk
+4. **Indexing**: Embeddings organized into searchable index structure
+5. **Search**: Query embedded → Index searched → Top-k results returned
+6. **Visualization**: 
+   - Phoenix/Plotly for embedding space exploration
+   - Plotly 3D scatter for index structure (clusters/graph)
+   - Plotly heatmap for PQ codebook
+
+---
+
 ## Usage
 
-1. Upload documents (PDF, DOCX, TXT, Markdown) or use the sample data.
+1. Upload documents (PDF, DOCX, TXT, Markdown).
 2. Adjust chunk size and overlap, then click "Load & embed".
 3. Choose an index type and configure parameters, then click "Build index".
 4. Enter a query and click "Search".
 5. (Optional) Click "Launch Phoenix" to explore embeddings in 3D.
    - Auto-refresh: Automatically updates Phoenix after each search
    - Query history: All searches are tracked and visualized together
+6. (Optional) Explore the **Index Structure Visualization** to see how your index organizes vectors.
+
+---
+
+## Index Structure Visualization
+
+After building an index, you can visualize its internal structure to understand how vectors are organized.
+
+### Available Visualizations by Index Type
+
+| Index Type | Visualizations Available |
+|------------|-------------------------|
+| **Flat** | No structure (exact search, vectors stored as-is) |
+| **IVF** | Cluster view (3D), Cluster details |
+| **HNSW** | Graph view (3D), Layer view (conceptual), Node neighbors |
+| **PQ** | Codebook heatmap |
+| **IVFPQ** | Cluster view + Codebook heatmap |
+
+### IVF Cluster Visualization
+
+Shows how vectors are partitioned into clusters:
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  IVF Clusters: 5000 vectors in 100 clusters             │
+│                                                         │
+│    [3D Plotly scatter]                                  │
+│    - Each color = one cluster                           │
+│    - Diamond markers = cluster centroids                │
+│    - Hover: chunk ID, cluster ID, text preview          │
+│                                                         │
+│  Stats panel:                                           │
+│    Clusters: 100                                        │
+│    Cluster sizes: min=12, max=89, mean=50.0            │
+└─────────────────────────────────────────────────────────┘
+```
+
+**Cluster Details view:**
+- Select a cluster ID to see all chunks in that cluster
+- Expandable panels show full chunk text
+- Useful for understanding what topics each cluster captures
+
+### HNSW Graph Visualization
+
+Shows the navigable small-world graph structure:
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  HNSW Graph: 5000 nodes, M=16                           │
+│                                                         │
+│    [3D Plotly scatter with edges]                       │
+│    - Lines = graph connections between nodes            │
+│    - Color intensity = node degree (connectivity)       │
+│    - Hover: chunk ID, neighbor count, text preview      │
+│                                                         │
+│  Stats panel:                                           │
+│    Nodes: 5000, Edges: 4500 (sampled)                  │
+│    M: 16, ef_construction: 200                         │
+│    Degree: min=8, max=32, mean=18.2                    │
+└─────────────────────────────────────────────────────────┘
+```
+
+### HNSW Layer View (Conceptual)
+
+Since the actual HNSW layer assignments aren't exposed by hnswlib, this view
+creates **conceptual layers based on node connectivity**:
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  HNSW Conceptual Layers: 5000 nodes                     │
+│                                                         │
+│    Layer 3 (red):    Hub nodes - top 5% connectivity    │
+│    Layer 2 (orange): High connectivity - top 20%        │
+│    Layer 1 (green):  Medium connectivity - top 50%      │
+│    Layer 0 (blue):   All nodes (base layer)             │
+│                                                         │
+│    [3D view with vertical layer separation]             │
+│    Select a layer to see only its nodes                 │
+│                                                         │
+│  Conceptual Layers panel:                               │
+│    Layer 3: 250 nodes (degree 28-45)                   │
+│    Layer 2: 1000 nodes (degree 18-45)                  │
+│    Layer 1: 2500 nodes (degree 12-45)                  │
+│    Layer 0: 5000 nodes (degree 8-45)                   │
+└─────────────────────────────────────────────────────────┘
+```
+
+**How it works:**
+- Nodes are grouped by degree (connectivity) percentiles
+- Higher-degree nodes appear in upper conceptual layers
+- In real HNSW, upper-layer nodes act as "express highways" for navigation
+- This approximates the hierarchical structure based on observable connectivity
+
+**Layer View options:**
+- **All Layers**: Shows all layers with vertical separation
+- **Single Layer**: Select a specific layer to view its nodes and explore chunks
+
+**Graph Details view:**
+- Select a chunk ID to see its connected neighbors
+- Shows full text of selected chunk
+- Lists neighbor chunks with expandable text
+
+### PQ Codebook Visualization
+
+Shows how Product Quantization compresses vectors:
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  PQ Codebook: m=8 sub-quantizers, 256 codes each        │
+│                                                         │
+│    [Heatmap]                                            │
+│    - Rows = sub-quantizers (0 to m-1)                   │
+│    - Columns = code IDs (0 to 255)                      │
+│    - Color = usage frequency (%)                        │
+│    - Hover: sub-quantizer, code ID, usage count         │
+│                                                         │
+│  Stats panel:                                           │
+│    Compression: 1536 bytes → 8 bytes (192x)            │
+│    Code diversity: 180.5 / 256 codes used              │
+└─────────────────────────────────────────────────────────┘
+```
+
+### Chunk Explorer (Sidebar)
+
+The sidebar includes a **Chunk Explorer** panel:
+
+1. Enter any chunk ID in the number input
+2. Click "View Chunk" to see details:
+   - Embedding norm
+   - Cluster assignment (for IVF indexes)
+   - Neighbor count (for HNSW indexes)
+   - Full text content
+
+This helps you inspect specific chunks and understand how they relate to the index structure.
+
+### Tips for Using Index Visualization
+
+- **Large datasets**: The visualization automatically samples points (max 10k) and edges (max 5k) for performance
+- **Hover for details**: Move your mouse over points to see chunk previews without clicking
+- **Rotate 3D plots**: Click and drag to rotate, scroll to zoom, double-click to reset
+- **Compare indexes**: Build different index types on the same data to see how clustering differs
+
+---
 
 ## Sample Data Resources
 
